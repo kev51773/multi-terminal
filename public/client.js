@@ -13,6 +13,9 @@ function fitAllTerminals() {
 function initTerminal(id) {
     const container = document.getElementById(`terminal-${id}`);
     const select = document.querySelector(`.shell-select[data-id="${id}"]`);
+    const titleSpan = document.querySelector(`.terminal-title[data-id="${id}"]`);
+    const copyBtn = document.querySelector(`.copy-btn[data-id="${id}"]`);
+    const pasteBtn = document.querySelector(`.paste-btn[data-id="${id}"]`);
     
     const term = new Terminal({
         cursorBlink: true,
@@ -45,7 +48,34 @@ function initTerminal(id) {
         }
     }
 
-    terminals[id] = { term, fitAddon, socket: null };
+    terminals[id] = { term, fitAddon, socket: null, customTitle: null };
+
+    copyBtn.addEventListener('click', () => {
+        if (term.hasSelection()) {
+            const text = term.getSelection();
+            navigator.clipboard.writeText(text).then(() => {
+                term.clearSelection();
+            });
+        } else {
+            navigator.clipboard.writeText('');
+        }
+    });
+
+    pasteBtn.addEventListener('click', () => {
+        navigator.clipboard.readText().then(text => {
+            if (text) {
+                sendToShell(text);
+            }
+        });
+    });
+
+    titleSpan.addEventListener('click', () => {
+        const newTitle = prompt('Enter a title for this terminal:', titleSpan.textContent);
+        if (newTitle !== null && newTitle.trim() !== '') {
+            titleSpan.textContent = newTitle.trim();
+            terminals[id].customTitle = newTitle.trim();
+        }
+    });
 
     // Capture ALL data (typing and native xterm pastes)
     term.onData(data => {
@@ -97,6 +127,11 @@ function initTerminal(id) {
         
         term.reset();
         const shell = select.value;
+        
+        if (!terminals[id].customTitle) {
+            titleSpan.textContent = shell;
+        }
+
         const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
         const socket = new WebSocket(`${protocol}//${window.location.host}`);
         
@@ -138,7 +173,12 @@ function initTerminal(id) {
         }
     });
 
-    select.addEventListener('change', () => connect());
+    select.addEventListener('change', () => {
+        if (!terminals[id].customTitle) {
+            titleSpan.textContent = select.value;
+        }
+        connect();
+    });
     connect();
 }
 
