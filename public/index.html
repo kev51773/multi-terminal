@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi Terminal</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="node_modules/xterm/css/xterm.css">
+</head>
+<body>
+    <div class="toolbar">
+        <div class="toolbar-left">
+            <h1 class="toolbar-title">Kevs Multiplexer</h1>
+        </div>
+        <div class="toolbar-right">
+            <label>
+                <input type="checkbox" id="broadcast-toggle"> Broadcast Input to All Terminals
+            </label>
+            <div class="set-all-container">
+                <span>Set all to:</span>
+                <select id="set-all-select">
+                    <option value="" disabled selected>Select shell</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <div class="terminal-grid">
+        <div class="terminal-container" id="container-1">
+            <div class="terminal-header">
+                <select class="shell-select" data-id="1"></select>
+            </div>
+            <div class="terminal-content" id="terminal-1"></div>
+        </div>
+        <div class="terminal-container" id="container-2">
+            <div class="terminal-header">
+                <select class="shell-select" data-id="2"></select>
+            </div>
+            <div class="terminal-content" id="terminal-2"></div>
+        </div>
+        <div class="terminal-container" id="container-3">
+            <div class="terminal-header">
+                <select class="shell-select" data-id="3"></select>
+            </div>
+            <div class="terminal-content" id="terminal-3"></div>
+        </div>
+        <div class="terminal-container" id="container-4">
+            <div class="terminal-header">
+                <select class="shell-select" data-id="4"></select>
+            </div>
+            <div class="terminal-content" id="terminal-4"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="node_modules/xterm/lib/xterm.js"></script>
+    <script src="node_modules/xterm-addon-fit/lib/xterm-addon-fit.js"></script>
+    <script src="client.js"></script>
+</body>
+</html>

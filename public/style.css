@@ -1,0 +1,105 @@
+body, html {
+    margin: 0;
+    padding: 0;
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+    background-color: #000;
+    color: #fff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    flex-direction: column;
+}
+
+.toolbar {
+    background-color: #222;
+    padding: 10px 20px;
+    border-bottom: 2px solid #333;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.toolbar-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.set-all-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+}
+
+.set-all-container select {
+    background-color: #333;
+    color: #fff;
+    border: 1px solid #555;
+    padding: 2px 5px;
+    font-size: 12px;
+}
+
+.toolbar label {
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.terminal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    gap: 2px;
+    background-color: #333;
+}
+
+.terminal-container {
+    display: flex;
+    flex-direction: column;
+    background-color: #000;
+    overflow: hidden;
+    min-height: 0;
+}
+
+.terminal-header {
+    background-color: #222;
+    padding: 5px;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    border-bottom: 1px solid #444;
+}
+
+.shell-select {
+    background-color: #333;
+    color: #fff;
+    border: 1px solid #555;
+    padding: 2px 5px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.terminal-content {
+    flex: 1;
+    overflow: hidden;
+    padding: 5px;
+    min-height: 0;
+}
+
+/* Xterm specific overrides if needed */
+.xterm-viewport {
+    overflow-y: auto !important;
+}
