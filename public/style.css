@@ -55,6 +55,21 @@ body, html {
     gap: 5px;
 }
 
+#save-settings-btn, #reset-settings-btn {
+    background-color: #333;
+    color: #fff;
+    border: 1px solid #555;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 3px;
+    margin-right: 8px;
+}
+
+#save-settings-btn:hover, #reset-settings-btn:hover {
+    background-color: #444;
+}
+
 .terminal-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;

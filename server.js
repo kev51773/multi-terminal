@@ -6,13 +6,24 @@ const path = require('path');
 const fs = require('fs');
 
 const app = express();
+app.use(express.json());
 const server = http.createServer(app);
 const wss = new WebSocket.Server({ server });
 
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/node_modules', express.static(path.join(__dirname, 'node_modules')));
 
-// Back to the original working paths
+function loadSettings() {
+    try {
+        const settingsData = fs.readFileSync(path.join(__dirname, 'settings.json'), 'utf8');
+        return JSON.parse(settingsData);
+    } catch (e) {
+        return { shells: {}, defaults: {} };
+    }
+}
+
+let settings = loadSettings();
+
 const shellPaths = {
     'CMD': 'cmd.exe',
     'PowerShell': 'powershell.exe',
@@ -20,21 +31,40 @@ const shellPaths = {
     'WSL': 'wsl.exe'
 };
 
-// Filter out shells that don't exist
-const verifiedShells = {};
-Object.entries(shellPaths).forEach(([name, shellPath]) => {
-    if (name === 'CMD' || name === 'PowerShell') {
-        verifiedShells[name] = shellPath;
-    } else if (fs.existsSync(shellPath)) {
-        verifiedShells[name] = shellPath;
-    } else if (name === 'WSL') {
+function getShellPath(name) {
+    if (name === 'CMD' || name === 'PowerShell') return shellPaths[name];
+    if (name === 'Git Bash' && fs.existsSync(shellPaths['Git Bash'])) return shellPaths['Git Bash'];
+    if (name === 'WSL') {
         const wslPath = path.join(process.env.SystemRoot, 'System32', 'wsl.exe');
-        if (fs.existsSync(wslPath)) verifiedShells[name] = 'wsl.exe';
+        if (fs.existsSync(wslPath)) return wslPath;
     }
-});
+    return null;
+}
+
+function isShellEnabled(name) {
+    return settings.shells[name] === true && getShellPath(name);
+}
 
 app.get('/api/shells', (req, res) => {
-    res.json(Object.keys(verifiedShells));
+    const currentSettings = loadSettings();
+    const enabled = Object.keys(shellPaths).filter(name => 
+        currentSettings.shells[name] === true && getShellPath(name)
+    );
+    res.json(enabled);
+});
+
+app.get('/api/settings', (req, res) => {
+    res.json(loadSettings());
+});
+
+app.post('/api/settings', (req, res) => {
+    try {
+        const newSettings = req.body;
+        fs.writeFileSync(path.join(__dirname, 'settings.json'), JSON.stringify(newSettings, null, 2));
+        res.json({ success: true });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
 });
 
 wss.on('connection', (ws) => {
@@ -45,7 +75,7 @@ wss.on('connection', (ws) => {
 
         if (data.type === 'init') {
             const { shell, cols, rows } = data;
-            const shellPath = verifiedShells[shell] || 'cmd.exe';
+            const shellPath = getShellPath(shell) || 'cmd.exe';
 
             try {
                 ptyProcess = pty.spawn(shellPath, [], {
@@ -88,7 +118,7 @@ wss.on('connection', (ws) => {
     });
 });
 
-const PORT = process.env.PORT || 3001;
+const PORT = settings.port || process.env.PORT || 3001;
 server.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}`);
 });
