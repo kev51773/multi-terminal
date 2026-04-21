@@ -14,11 +14,20 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use('/node_modules', express.static(path.join(__dirname, 'node_modules')));
 
 function loadSettings() {
+    const defaultSettings = {
+        port: 3000,
+        shells: { 'CMD': true, 'PowerShell': true, 'Git Bash': true, 'WSL': true },
+        titles: { '1': 'CMD', '2': 'PowerShell', '3': 'Git Bash', '4': 'WSL' },
+        useCustomTitles: false,
+        defaults: { '1': 'CMD', '2': 'PowerShell', '3': 'Git Bash', '4': 'WSL' }
+    };
+
     try {
         const settingsData = fs.readFileSync(path.join(__dirname, 'settings.json'), 'utf8');
         return JSON.parse(settingsData);
     } catch (e) {
-        return { shells: {}, defaults: {} };
+        fs.writeFileSync(path.join(__dirname, 'settings.json'), JSON.stringify(defaultSettings, null, 2));
+        return defaultSettings;
     }
 }
 
@@ -65,6 +74,12 @@ app.post('/api/settings', (req, res) => {
     } catch (e) {
         res.status(500).json({ error: e.message });
     }
+});
+
+app.post('/api/exit', (req, res) => {
+    res.json({ success: true });
+    server.close();
+    process.exit(0);
 });
 
 wss.on('connection', (ws) => {

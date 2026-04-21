@@ -1,0 +1,22 @@
+{
+  "port": 3000,
+  "shells": {
+    "CMD": true,
+    "PowerShell": true,
+    "Git Bash": true,
+    "WSL": true
+  },
+  "titles": {
+    "1": "CMD",
+    "2": "PowerShell",
+    "3": "Git Bash",
+    "4": "WSL"
+  },
+  "useCustomTitles": false,
+  "defaults": {
+    "1": "CMD",
+    "2": "PowerShell",
+    "3": "Git Bash",
+    "4": "WSL"
+  }
+}

@@ -262,6 +262,19 @@ window.addEventListener('load', async () => {
         location.reload();
     });
 
+    const exitBtn = document.getElementById('exit-btn');
+    exitBtn.addEventListener('click', () => {
+        if (confirm('Are you sure you want to exit the server?')) {
+            fetch('/api/exit', { method: 'POST' })
+                .then(() => {
+                    window.close();
+                })
+                .catch(() => {
+                    window.close();
+                });
+        }
+    });
+
     const resetBtn = document.getElementById('reset-settings-btn');
     resetBtn.addEventListener('click', async () => {
         const resetSettings = {
